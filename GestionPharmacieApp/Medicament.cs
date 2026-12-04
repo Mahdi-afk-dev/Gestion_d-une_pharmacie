@@ -12,6 +12,7 @@ public class Medicament : IEquatable<Medicament>
     public string Categorie { get; set; }
     public bool SurOrdonnance { get; set; }
     public Fournisseur? Fournisseur { get; set; }
+    public int QuantiteStock { get; set; } = 0;
 
     public decimal PrixUnitaire
     {

@@ -17,6 +17,41 @@ namespace GestionPharmacieApp.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("GestionPharmacie.CommandeFournisseur", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DateCommande")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DateReception")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FournisseurId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MedicamentCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("QuantiteCommandee")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FournisseurId");
+
+                    b.HasIndex("MedicamentCode");
+
+                    b.ToTable("CommandesFournisseurs");
+                });
+
             modelBuilder.Entity("GestionPharmacie.Fournisseur", b =>
                 {
                     b.Property<int>("Id")
@@ -160,6 +195,9 @@ namespace GestionPharmacieApp.Migrations
                     b.Property<decimal>("PrixUnitaire")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("QuantiteStock")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("SeuilAlerte")
                         .HasColumnType("INTEGER");
 
@@ -171,6 +209,41 @@ namespace GestionPharmacieApp.Migrations
                     b.HasIndex("FournisseurId");
 
                     b.ToTable("Medicaments");
+                });
+
+            modelBuilder.Entity("GestionPharmacie.MouvementStock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DateMouvement")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MedicamentCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Motif")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Quantite")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Responsable")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TypeMouvement")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicamentCode");
+
+                    b.ToTable("MouvementsStock");
                 });
 
             modelBuilder.Entity("GestionPharmacie.Ordonnance", b =>
@@ -231,6 +304,31 @@ namespace GestionPharmacieApp.Migrations
                     b.HasDiscriminator<string>("Discriminator").HasValue("Personne");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("GestionPharmacie.Pointage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DateJour")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("HeureArrivee")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("HeureSortie")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PharmacienId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PharmacienId");
+
+                    b.ToTable("Pointages");
                 });
 
             modelBuilder.Entity("GestionPharmacie.Vente", b =>
@@ -303,7 +401,18 @@ namespace GestionPharmacieApp.Migrations
                 {
                     b.HasBaseType("GestionPharmacie.Personne");
 
+                    b.Property<bool>("AccesStock")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("HorairesTravail")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MotDePasse")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -322,6 +431,25 @@ namespace GestionPharmacieApp.Migrations
                         });
 
                     b.HasDiscriminator().HasValue("Pharmacien");
+                });
+
+            modelBuilder.Entity("GestionPharmacie.CommandeFournisseur", b =>
+                {
+                    b.HasOne("GestionPharmacie.Fournisseur", "Fournisseur")
+                        .WithMany()
+                        .HasForeignKey("FournisseurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GestionPharmacie.Medicament", "Medicament")
+                        .WithMany()
+                        .HasForeignKey("MedicamentCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Fournisseur");
+
+                    b.Navigation("Medicament");
                 });
 
             modelBuilder.Entity("GestionPharmacie.LigneOrdonnance", b =>
@@ -382,6 +510,17 @@ namespace GestionPharmacieApp.Migrations
                     b.Navigation("Fournisseur");
                 });
 
+            modelBuilder.Entity("GestionPharmacie.MouvementStock", b =>
+                {
+                    b.HasOne("GestionPharmacie.Medicament", "Medicament")
+                        .WithMany()
+                        .HasForeignKey("MedicamentCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medicament");
+                });
+
             modelBuilder.Entity("GestionPharmacie.Ordonnance", b =>
                 {
                     b.HasOne("GestionPharmacie.Client", "Client")
@@ -399,6 +538,17 @@ namespace GestionPharmacieApp.Migrations
                     b.Navigation("Client");
 
                     b.Navigation("Medecin");
+                });
+
+            modelBuilder.Entity("GestionPharmacie.Pointage", b =>
+                {
+                    b.HasOne("GestionPharmacie.Pharmacien", "Pharmacien")
+                        .WithMany()
+                        .HasForeignKey("PharmacienId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pharmacien");
                 });
 
             modelBuilder.Entity("GestionPharmacie.Vente", b =>

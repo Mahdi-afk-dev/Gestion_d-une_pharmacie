@@ -1,20 +1,23 @@
 namespace GestionPharmacie;
 
-// Utilisateur du système, responsable de chaque vente. Hérite de Personne.
 public class Pharmacien : Personne
 {
     public const string RolePharmacien = "pharmacien";
     public const string RoleAdministrateur = "administrateur";
 
-    // Attributs privés (-) dans le diagramme de classes.
-    private readonly string _login;
-    private readonly string _motDePasse;
-
-    public string NumeroOrdre { get; set; }
-    public string Role { get; set; }
+    public string NumeroOrdre { get; set; } = string.Empty;
+    public string Role { get; set; } = RolePharmacien;
     public string HorairesTravail { get; set; } = string.Empty;
 
+    // Identifiants persistés dans SQLite
+    public string Login { get; set; } = string.Empty;
+    public string MotDePasse { get; set; } = string.Empty;
+
+    // Droit d'accès au module Stock (géré par l'administrateur)
+    public bool AccesStock { get; set; } = false;
+
     public Pharmacien() { }
+
     public Pharmacien(int id, string nom, string prenom, string telephone,
                       string numeroOrdre, string role, string login, string motDePasse)
         : base(id, nom, prenom, telephone)
@@ -33,17 +36,19 @@ public class Pharmacien : Personne
 
         NumeroOrdre = numeroOrdre;
         Role = roleNormalise;
-        _login = login;
-        _motDePasse = motDePasse;
+        Login = login;
+        MotDePasse = motDePasse;
+        AccesStock = roleNormalise == RoleAdministrateur;
     }
 
-    // Login insensible à la casse, mot de passe sensible à la casse.
     public bool Authentifier(string login, string mdp) =>
         login is not null && mdp is not null
-        && string.Equals(_login, login, StringComparison.OrdinalIgnoreCase)
-        && _motDePasse == mdp;
+        && string.Equals(Login, login.Trim(), StringComparison.OrdinalIgnoreCase)
+        && MotDePasse == mdp;
 
     public bool EstAdministrateur() => Role == RoleAdministrateur;
+
+    public bool PeutAccederAuStock() => EstAdministrateur() || AccesStock;
 
     public override string ToString() => $"{NomComplet()} ({Role}) - N° ordre : {NumeroOrdre}";
 }
